@@ -934,5 +934,12 @@
       toastTimer = setTimeout(() => toast.classList.add('hidden'), 2200);
     }
   </script>
+  <script>
+  if ('serviceWorker' in navigator) {
+    window.addEventListener('load', () => {
+      navigator.serviceWorker.register('./sw.js').catch((err) => console.log(err));
+    });
+  }
+</script>
 </body>
 </html>
