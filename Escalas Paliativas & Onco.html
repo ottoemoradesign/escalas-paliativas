@@ -1,0 +1,938 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>Escalas Paliativas &amp; Onco</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: { sans: ['Inter', 'system-ui', 'sans-serif'] },
+          colors: {
+            tealmed: {
+              50: '#f0fdfa',
+              100: '#ccfbf1',
+              200: '#99f6e4',
+              500: '#14b8a6',
+              600: '#0d9488',
+              700: '#0f766e',
+              800: '#115e59',
+              900: '#134e4a',
+            },
+            petrol: {
+              50: '#f0f7fa',
+              100: '#dcecf3',
+              600: '#0c5c75',
+              700: '#0b4a5e',
+              800: '#0a3a4a',
+              900: '#082c38',
+            }
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    body {
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      background-color: #f4f7f8;
+      -webkit-tap-highlight-color: transparent;
+    }
+    /* Smooth hide scrollbar for horizontal nav tabs on mobile */
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+    .tab-active {
+      background-color: #0b4a5e;
+      color: #ffffff;
+      box-shadow: 0 2px 8px rgba(11, 74, 94, 0.25);
+    }
+    .option-card {
+      transition: all 0.15s ease;
+    }
+    .option-card:active {
+      transform: scale(0.99);
+    }
+    .toast-anim {
+      animation: fadeSlideUp 0.25s ease-out forwards;
+    }
+    @keyframes fadeSlideUp {
+      from { opacity: 0; transform: translate(-50%, 16px); }
+      to { opacity: 1; transform: translate(-50%, 0); }
+    }
+  </style>
+</head>
+<body class="text-slate-800 min-h-screen flex flex-col">
+
+  <!-- Top Header -->
+  <header class="bg-petrol-800 text-white sticky top-0 z-30 shadow-md">
+    <div class="max-w-4xl mx-auto px-4 py-3 flex items-center justify-between gap-3">
+      <div class="flex items-center gap-2.5 min-w-0">
+        <div class="w-9 h-9 rounded-xl bg-tealmed-600 flex items-center justify-center shrink-0 shadow-inner">
+          <svg class="w-5 h-5 text-white" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M4.5 12h3l2-5 4 10 2-5h4"/>
+          </svg>
+        </div>
+        <div class="min-w-0">
+          <h1 class="text-base sm:text-lg font-bold tracking-tight leading-tight truncate">Escalas Paliativas &amp; Onco</h1>
+          <p class="text-[11px] sm:text-xs text-tealmed-100 leading-tight">Valoración funcional domiciliaria rápida</p>
+        </div>
+      </div>
+      <div class="flex items-center gap-2 shrink-0">
+        <button id="btn-reset-all" type="button" title="Reiniciar todas las escalas"
+          class="px-2.5 py-2 rounded-lg bg-petrol-700 hover:bg-petrol-600 text-xs font-semibold text-white transition flex items-center gap-1 border border-petrol-600">
+          <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/>
+          </svg>
+          <span class="hidden sm:inline">Reiniciar Todo</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Patient quick bar -->
+    <div class="bg-petrol-900/60 border-t border-petrol-700/80">
+      <div class="max-w-4xl mx-auto px-4 py-2 flex flex-col sm:flex-row sm:items-center gap-2">
+        <div class="flex items-center gap-2 flex-1">
+          <label for="patient-name" class="text-xs font-medium text-tealmed-100 shrink-0">Paciente:</label>
+          <input id="patient-name" type="text" placeholder="Nombre o iniciales (opcional)"
+            class="w-full px-2.5 py-1.5 rounded-lg bg-white/95 text-slate-900 placeholder-slate-400 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-tealmed-500">
+        </div>
+        <div class="flex items-center gap-2 sm:w-44">
+          <label for="eval-date" class="text-xs font-medium text-tealmed-100 shrink-0">Fecha:</label>
+          <input id="eval-date" type="date"
+            class="w-full px-2.5 py-1.5 rounded-lg bg-white/95 text-slate-900 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-tealmed-500">
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- Navigation Tabs -->
+  <nav class="bg-white border-b border-slate-200 sticky top-[116px] sm:top-[104px] z-20 shadow-sm">
+    <div class="max-w-4xl mx-auto px-3 py-2 flex gap-1.5 overflow-x-auto no-scrollbar" role="tablist">
+      <button type="button" data-tab="pps" class="tab-btn tab-active px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold whitespace-nowrap flex items-center gap-1.5 transition">
+        PPSv2 <span id="badge-pps" class="px-1.5 py-0.5 rounded-md bg-white/20 text-[11px] font-bold hidden">--</span>
+      </button>
+      <button type="button" data-tab="barthel" class="tab-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold text-slate-600 hover:bg-slate-100 whitespace-nowrap flex items-center gap-1.5 transition">
+        Barthel <span id="badge-barthel" class="px-1.5 py-0.5 rounded-md bg-slate-200 text-slate-700 text-[11px] font-bold hidden">--</span>
+      </button>
+      <button type="button" data-tab="ecog" class="tab-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold text-slate-600 hover:bg-slate-100 whitespace-nowrap flex items-center gap-1.5 transition">
+        ECOG <span id="badge-ecog" class="px-1.5 py-0.5 rounded-md bg-slate-200 text-slate-700 text-[11px] font-bold hidden">--</span>
+      </button>
+      <button type="button" data-tab="kps" class="tab-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold text-slate-600 hover:bg-slate-100 whitespace-nowrap flex items-center gap-1.5 transition">
+        Karnofsky <span id="badge-kps" class="px-1.5 py-0.5 rounded-md bg-slate-200 text-slate-700 text-[11px] font-bold hidden">--</span>
+      </button>
+      <button type="button" data-tab="paliar" class="tab-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold text-slate-600 hover:bg-slate-100 whitespace-nowrap flex items-center gap-1.5 transition">
+        PALIAR <span id="badge-paliar" class="px-1.5 py-0.5 rounded-md bg-slate-200 text-slate-700 text-[11px] font-bold hidden">--</span>
+      </button>
+    </div>
+  </nav>
+
+  <!-- Main Content -->
+  <main class="flex-1 max-w-4xl w-full mx-auto px-3 sm:px-4 py-4 pb-28 space-y-4">
+
+    <!-- ==================== PPSv2 SECTION ==================== -->
+    <section id="panel-pps" class="scale-panel space-y-4">
+      <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div>
+          <h2 class="text-lg font-bold text-petrol-800">PPSv2 — Palliative Performance Scale</h2>
+          <p class="text-xs text-slate-500 mt-0.5">Selecciona el estado en cada dominio (se prioriza la limitación de izquierda a derecha).</p>
+        </div>
+        <div class="flex items-center gap-3 bg-petrol-50 border border-petrol-100 rounded-xl px-4 py-2 shrink-0">
+          <div class="text-right">
+            <div class="text-[11px] font-semibold text-petrol-700 uppercase tracking-wide">Puntaje PPS</div>
+            <div id="pps-score" class="text-2xl font-extrabold text-petrol-900 leading-none">--%</div>
+          </div>
+        </div>
+      </div>
+
+      <div id="pps-interpretation" class="hidden rounded-2xl p-4 border shadow-sm"></div>
+
+      <div id="pps-domains" class="space-y-3"></div>
+
+      <div class="flex flex-wrap gap-2 pt-1">
+        <button type="button" onclick="copyScale('pps')" class="flex-1 min-w-[160px] py-3 px-4 rounded-xl bg-tealmed-700 hover:bg-tealmed-800 text-white font-semibold text-sm shadow-sm transition flex items-center justify-center gap-2">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M8 5H6a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2v-1M8 5a2 2 0 002 2h2a2 2 0 002-2M8 5a2 2 0 012-2h2a2 2 0 012 2m0 0h2a2 2 0 012 2v3m2 4H10m0 0l3-3m-3 3l3 3"/></svg>
+          Copiar Resumen PPSv2
+        </button>
+        <button type="button" onclick="resetScale('pps')" class="py-3 px-4 rounded-xl bg-white hover:bg-slate-100 text-slate-700 border border-slate-300 font-semibold text-sm transition">
+          Limpiar
+        </button>
+      </div>
+    </section>
+
+    <!-- ==================== BARTHEL SECTION ==================== -->
+    <section id="panel-barthel" class="scale-panel hidden space-y-4">
+      <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div>
+          <h2 class="text-lg font-bold text-petrol-800">Índice de Barthel (AVD Básicas)</h2>
+          <p class="text-xs text-slate-500 mt-0.5">Evalúa los 10 ítems de independencia funcional (0 a 100 puntos).</p>
+        </div>
+        <div class="flex items-center gap-3 bg-petrol-50 border border-petrol-100 rounded-xl px-4 py-2 shrink-0">
+          <div class="text-right">
+            <div class="text-[11px] font-semibold text-petrol-700 uppercase tracking-wide">Puntaje Barthel</div>
+            <div class="flex items-baseline gap-1.5 justify-end">
+              <span id="barthel-score" class="text-2xl font-extrabold text-petrol-900 leading-none">0</span>
+              <span class="text-xs font-semibold text-slate-500">/ 100</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div id="barthel-interpretation" class="rounded-2xl p-4 border shadow-sm bg-slate-50 border-slate-200">
+        <div class="text-sm font-semibold text-slate-700">Selecciona los ítems para calcular la clasificación de dependencia.</div>
+      </div>
+
+      <div id="barthel-items" class="space-y-3"></div>
+
+      <div class="flex flex-wrap gap-2 pt-1">
+        <button type="button" onclick="copyScale('barthel')" class="flex-1 min-w-[160px] py-3 px-4 rounded-xl bg-tealmed-700 hover:bg-tealmed-800 text-white font-semibold text-sm shadow-sm transition flex items-center justify-center gap-2">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M8 5H6a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2v-1M8 5a2 2 0 002 2h2a2 2 0 002-2M8 5a2 2 0 012-2h2a2 2 0 012 2m0 0h2a2 2 0 012 2v3m2 4H10m0 0l3-3m-3 3l3 3"/></svg>
+          Copiar Resumen Barthel
+        </button>
+        <button type="button" onclick="resetScale('barthel')" class="py-3 px-4 rounded-xl bg-white hover:bg-slate-100 text-slate-700 border border-slate-300 font-semibold text-sm transition">
+          Limpiar
+        </button>
+      </div>
+    </section>
+
+    <!-- ==================== ECOG SECTION ==================== -->
+    <section id="panel-ecog" class="scale-panel hidden space-y-4">
+      <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div>
+          <h2 class="text-lg font-bold text-petrol-800">ECOG (Eastern Cooperative Oncology Group)</h2>
+          <p class="text-xs text-slate-500 mt-0.5">Selección rápida del estado funcional oncológico (grados 0 a 5).</p>
+        </div>
+        <div class="flex items-center gap-3 bg-petrol-50 border border-petrol-100 rounded-xl px-4 py-2 shrink-0">
+          <div class="text-right">
+            <div class="text-[11px] font-semibold text-petrol-700 uppercase tracking-wide">Grado ECOG</div>
+            <div id="ecog-score" class="text-2xl font-extrabold text-petrol-900 leading-none">--</div>
+          </div>
+        </div>
+      </div>
+
+      <div id="ecog-options" class="grid grid-cols-1 gap-2.5"></div>
+
+      <div class="flex flex-wrap gap-2 pt-1">
+        <button type="button" onclick="copyScale('ecog')" class="flex-1 min-w-[160px] py-3 px-4 rounded-xl bg-tealmed-700 hover:bg-tealmed-800 text-white font-semibold text-sm shadow-sm transition flex items-center justify-center gap-2">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M8 5H6a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2v-1M8 5a2 2 0 002 2h2a2 2 0 002-2M8 5a2 2 0 012-2h2a2 2 0 012 2m0 0h2a2 2 0 012 2v3m2 4H10m0 0l3-3m-3 3l3 3"/></svg>
+          Copiar Resumen ECOG
+        </button>
+        <button type="button" onclick="resetScale('ecog')" class="py-3 px-4 rounded-xl bg-white hover:bg-slate-100 text-slate-700 border border-slate-300 font-semibold text-sm transition">
+          Limpiar
+        </button>
+      </div>
+    </section>
+
+    <!-- ==================== KARNOFSKY SECTION ==================== -->
+    <section id="panel-kps" class="scale-panel hidden space-y-4">
+      <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div>
+          <h2 class="text-lg font-bold text-petrol-800">Índice de Karnofsky (KPS)</h2>
+          <p class="text-xs text-slate-500 mt-0.5">Selección rápida del porcentaje funcional (100% a 0%).</p>
+        </div>
+        <div class="flex items-center gap-3 bg-petrol-50 border border-petrol-100 rounded-xl px-4 py-2 shrink-0">
+          <div class="text-right">
+            <div class="text-[11px] font-semibold text-petrol-700 uppercase tracking-wide">Puntaje KPS</div>
+            <div id="kps-score" class="text-2xl font-extrabold text-petrol-900 leading-none">--%</div>
+          </div>
+        </div>
+      </div>
+
+      <div id="kps-options" class="grid grid-cols-1 gap-2"></div>
+
+      <div class="flex flex-wrap gap-2 pt-1">
+        <button type="button" onclick="copyScale('kps')" class="flex-1 min-w-[160px] py-3 px-4 rounded-xl bg-tealmed-700 hover:bg-tealmed-800 text-white font-semibold text-sm shadow-sm transition flex items-center justify-center gap-2">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M8 5H6a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2v-1M8 5a2 2 0 002 2h2a2 2 0 002-2M8 5a2 2 0 012-2h2a2 2 0 012 2m0 0h2a2 2 0 012 2v3m2 4H10m0 0l3-3m-3 3l3 3"/></svg>
+          Copiar Resumen KPS
+        </button>
+        <button type="button" onclick="resetScale('kps')" class="py-3 px-4 rounded-xl bg-white hover:bg-slate-100 text-slate-700 border border-slate-300 font-semibold text-sm transition">
+          Limpiar
+        </button>
+      </div>
+    </section>
+
+    <!-- ==================== PALIAR SECTION ==================== -->
+    <section id="panel-paliar" class="scale-panel hidden space-y-4">
+      <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div>
+          <h2 class="text-lg font-bold text-petrol-800">Índice PALIAR</h2>
+          <p class="text-xs text-slate-500 mt-0.5">Estimación de mortalidad a 6 meses en pacientes crónicos avanzados no oncológicos (0 a 6 puntos).</p>
+        </div>
+        <div class="flex items-center gap-3 bg-petrol-50 border border-petrol-100 rounded-xl px-4 py-2 shrink-0">
+          <div class="text-right">
+            <div class="text-[11px] font-semibold text-petrol-700 uppercase tracking-wide">Puntaje PALIAR</div>
+            <div class="flex items-baseline gap-1.5 justify-end">
+              <span id="paliar-score" class="text-2xl font-extrabold text-petrol-900 leading-none">0</span>
+              <span class="text-xs font-semibold text-slate-500">/ 6</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div id="paliar-interpretation" class="rounded-2xl p-4 border shadow-sm"></div>
+
+      <div class="bg-tealmed-50 border border-tealmed-200 rounded-xl px-3.5 py-2.5 text-xs text-tealmed-900 flex items-center justify-between gap-2">
+        <span>¿Completaste Barthel o ECOG? Puedes autocompletar los criterios correspondientes.</span>
+        <button type="button" onclick="syncPaliarFromScales()" class="px-2.5 py-1.5 rounded-lg bg-tealmed-700 hover:bg-tealmed-800 text-white font-semibold whitespace-nowrap transition">
+          Sincronizar
+        </button>
+      </div>
+
+      <div id="paliar-items" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5"></div>
+
+      <div class="flex flex-wrap gap-2 pt-1">
+        <button type="button" onclick="copyScale('paliar')" class="flex-1 min-w-[160px] py-3 px-4 rounded-xl bg-tealmed-700 hover:bg-tealmed-800 text-white font-semibold text-sm shadow-sm transition flex items-center justify-center gap-2">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M8 5H6a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2v-1M8 5a2 2 0 002 2h2a2 2 0 002-2M8 5a2 2 0 012-2h2a2 2 0 012 2m0 0h2a2 2 0 012 2v3m2 4H10m0 0l3-3m-3 3l3 3"/></svg>
+          Copiar Resumen PALIAR
+        </button>
+        <button type="button" onclick="resetScale('paliar')" class="py-3 px-4 rounded-xl bg-white hover:bg-slate-100 text-slate-700 border border-slate-300 font-semibold text-sm transition">
+          Limpiar
+        </button>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Sticky Bottom Global Action Bar -->
+  <footer class="fixed bottom-0 inset-x-0 bg-white/95 backdrop-blur border-t border-slate-200 z-30 shadow-[0_-4px_12px_rgba(0,0,0,0.06)]">
+    <div class="max-w-4xl mx-auto px-3 sm:px-4 py-2.5 flex items-center gap-2">
+      <button type="button" onclick="copyAll()"
+        class="flex-1 py-3 px-4 rounded-xl bg-petrol-800 hover:bg-petrol-900 active:scale-[0.99] text-white font-bold text-sm shadow-md transition flex items-center justify-center gap-2">
+        <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2.3" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4"/>
+        </svg>
+        Copiar Todo para Historia Clínica
+      </button>
+      <div id="global-count" class="hidden sm:flex items-center px-3 py-2 rounded-xl bg-slate-100 text-xs font-semibold text-slate-600 whitespace-nowrap">
+        0 / 5 escalas
+      </div>
+    </div>
+  </footer>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="fixed bottom-20 left-1/2 -translate-x-1/2 bg-slate-900 text-white text-xs sm:text-sm font-semibold px-4 py-2.5 rounded-full shadow-xl hidden z-50 toast-anim">
+    Copiado al portapapeles
+  </div>
+
+  <!-- Hidden textarea fallback for iFrame/iOS clipboard copy -->
+  <textarea id="clipboard-helper" class="fixed -left-[9999px] top-0 opacity-0" aria-hidden="true"></textarea>
+
+  <script>
+    // =========================================================================
+    // DATA DEFINITIONS
+    // =========================================================================
+
+    const PPS_DOMAINS = [
+      {
+        id: 'ambulation',
+        title: '1. Deambulación',
+        options: [
+          { val: 100, label: 'Completa', desc: 'Camina normalmente sin ayuda (100–80%)' },
+          { val: 70, label: 'Reducida', desc: 'Camina con limitación o ayuda parcial (70–60%)' },
+          { val: 50, label: 'Principalmente sentado / acostado', desc: 'Pasa la mayor parte del día en silla o cama (50%)' },
+          { val: 40, label: 'Principalmente en cama', desc: 'Levanta mínimamente con ayuda (40%)' },
+          { val: 30, label: 'Totalmente en cama', desc: 'Confinado a cama todo el día (30–10%)' },
+        ]
+      },
+      {
+        id: 'activity',
+        title: '2. Actividad y evidencia de enfermedad',
+        options: [
+          { val: 100, label: 'Actividad normal, sin enfermedad', desc: 'Sin evidencia de enfermedad (100%)' },
+          { val: 90, label: 'Actividad normal, algo de enfermedad', desc: 'Esfuerzo normal, algo de evidencia (90%)' },
+          { val: 80, label: 'Actividad normal con esfuerzo', desc: 'Cierta evidencia de enfermedad (80%)' },
+          { val: 70, label: 'Incapaz para trabajo habitual', desc: 'Enfermedad significativa (70%)' },
+          { val: 60, label: 'Incapaz para aficiones / tareas casa', desc: 'Enfermedad significativa (60%)' },
+          { val: 50, label: 'Incapaz para cualquier trabajo', desc: 'Enfermedad extensa (50%)' },
+          { val: 40, label: 'Incapaz para la mayoría de actividades', desc: 'Enfermedad extensa (40%)' },
+          { val: 30, label: 'Incapaz para cualquier actividad', desc: 'Enfermedad extensa (30–10%)' },
+        ]
+      },
+      {
+        id: 'selfcare',
+        title: '3. Autocuidado',
+        options: [
+          { val: 100, label: 'Completo', desc: 'Independiente en baño, vestido y aseo (100–70%)' },
+          { val: 60, label: 'Asistencia ocasional', desc: 'Necesita ayuda ocasional (60%)' },
+          { val: 50, label: 'Asistencia considerable', desc: 'Requiere ayuda frecuente (50%)' },
+          { val: 40, label: 'Asistencia principalmente', desc: 'Dependencia marcada (40%)' },
+          { val: 30, label: 'Totalmente dependiente', desc: 'Cuidado total por terceros (30–10%)' },
+        ]
+      },
+      {
+        id: 'intake',
+        title: '4. Ingesta oral',
+        options: [
+          { val: 100, label: 'Normal', desc: 'Come y bebe cantidades habituales (100–70%)' },
+          { val: 60, label: 'Normal o reducida', desc: 'Puede haber leve disminución (60–40%)' },
+          { val: 30, label: 'Normal o reducida marcada', desc: 'Porciones muy pequeñas (30%)' },
+          { val: 20, label: 'Solo sorbos', desc: 'Apenas sorbos de líquidos o bocados mínimos (20%)' },
+          { val: 10, label: 'Cuidado bucal solamente', desc: 'No ingiere; solo humedecer labios/boca (10%)' },
+        ]
+      },
+      {
+        id: 'conscious',
+        title: '5. Nivel de conciencia',
+        options: [
+          { val: 100, label: 'Completamente alerta', desc: 'Orientado y despejado (100–70%)' },
+          { val: 60, label: 'Alerta o confusión leve', desc: 'Puede tener desorientación ocasional (60–50%)' },
+          { val: 40, label: 'Alerta, somnoliento o confuso', desc: 'Episodios de somnolencia o confusión (40–30%)' },
+          { val: 20, label: 'Alerta, somnoliento +/- confusión', desc: 'Tendencia marcada al sueño / delirium (20%)' },
+          { val: 10, label: 'Somnoliento o en coma', desc: 'No despierta o respuesta mínima (10%)' },
+        ]
+      }
+    ];
+
+    const BARTHEL_ITEMS = [
+      { id: 'comer', title: '1. Comer', opts: [{ v: 10, l: 'Independiente' }, { v: 5, l: 'Necesita ayuda (cortar, untar)' }, { v: 0, l: 'Dependiente' }] },
+      { id: 'traslado', title: '2. Traslado silla–cama', opts: [{ v: 15, l: 'Independiente' }, { v: 10, l: 'Mínima ayuda física o verbal' }, { v: 5, l: 'Gran ayuda (se sienta solo)' }, { v: 0, l: 'Dependiente' }] },
+      { id: 'aseo', title: '3. Aseo personal (lavarse cara, dientes, afeitar)', opts: [{ v: 5, l: 'Independiente' }, { v: 0, l: 'Dependiente' }] },
+      { id: 'retrete', title: '4. Uso del retrete', opts: [{ v: 10, l: 'Independiente' }, { v: 5, l: 'Necesita ayuda' }, { v: 0, l: 'Dependiente' }] },
+      { id: 'banarse', title: '5. Bañarse / ducharse', opts: [{ v: 5, l: 'Independiente' }, { v: 0, l: 'Dependiente' }] },
+      { id: 'desplazamiento', title: '6. Desplazamiento (caminar 50 m)', opts: [{ v: 15, l: 'Independiente (puede usar bastón)' }, { v: 10, l: 'Con ayuda física o andador' }, { v: 5, l: 'Independiente en silla de ruedas' }, { v: 0, l: 'Inmóvil / dependiente' }] },
+      { id: 'escaleras', title: '7. Subir y bajar escaleras', opts: [{ v: 10, l: 'Independiente' }, { v: 5, l: 'Necesita ayuda o supervisión' }, { v: 0, l: 'Incapaz' }] },
+      { id: 'vestirse', title: '8. Vestirse y desvestirse', opts: [{ v: 10, l: 'Independiente' }, { v: 5, l: 'Necesita ayuda (hace la mitad)' }, { v: 0, l: 'Dependiente' }] },
+      { id: 'heces', title: '9. Control de heces', opts: [{ v: 10, l: 'Continente' }, { v: 5, l: 'Accidente ocasional (≤ 1/sem)' }, { v: 0, l: 'Incontinente' }] },
+      { id: 'orina', title: '10. Control de orina', opts: [{ v: 10, l: 'Continente' }, { v: 5, l: 'Accidente ocasional (≤ 1/24 h)' }, { v: 0, l: 'Incontinente o sonda' }] },
+    ];
+
+    const ECOG_OPTIONS = [
+      { v: 0, title: 'ECOG 0 — Completamente activo', desc: 'Capaz de realizar todas sus actividades previas sin restricciones.' },
+      { v: 1, title: 'ECOG 1 — Restricción en actividad intensa', desc: 'Ambulatorio; capaz de realizar trabajo ligero o sedentario.' },
+      { v: 2, title: 'ECOG 2 — Ambulatorio > 50% del día', desc: 'Capaz de autocuidado, pero incapaz de trabajar. En cama < 50% del tiempo de vigilia.' },
+      { v: 3, title: 'ECOG 3 — Autocuidado limitado', desc: 'Confinado a cama o sillón > 50% del tiempo de vigilia.' },
+      { v: 4, title: 'ECOG 4 — Completamente incapacitado', desc: 'Incapaz de cualquier autocuidado. Totalmente confinado a cama o sillón.' },
+      { v: 5, title: 'ECOG 5 — Fallecido', desc: 'Éxitus.' },
+    ];
+
+    const KPS_OPTIONS = [
+      { v: 100, cat: 'A (Actividad normal)', desc: 'Normal, sin quejas ni evidencia de enfermedad.' },
+      { v: 90, cat: 'A (Actividad normal)', desc: 'Actividad normal; signos o síntomas leves de enfermedad.' },
+      { v: 80, cat: 'A (Actividad normal)', desc: 'Actividad normal con esfuerzo; algunos signos o síntomas de enfermedad.' },
+      { v: 70, cat: 'B (Autocuidado, sin trabajo)', desc: 'Se cuida solo; incapaz de llevar a cabo actividad normal o trabajo activo.' },
+      { v: 60, cat: 'B (Autocuidado, sin trabajo)', desc: 'Requiere asistencia ocasional, pero es capaz de cubrir la mayoría de sus necesidades.' },
+      { v: 50, cat: 'B (Autocuidado, sin trabajo)', desc: 'Requiere asistencia considerable y atención médica frecuente.' },
+      { v: 40, cat: 'C (Incapacitado / Dependiente)', desc: 'Incapacitado; requiere cuidado y asistencia especial.' },
+      { v: 30, cat: 'C (Incapacitado / Dependiente)', desc: 'Severamente incapacitado; se indica hospitalización aunque la muerte no sea inminente.' },
+      { v: 20, cat: 'C (Incapacitado / Dependiente)', desc: 'Muy enfermo; requiere hospitalización y tratamiento de soporte activo.' },
+      { v: 10, cat: 'C (Incapacitado / Dependiente)', desc: 'Moribundo; procesos fatales progresando rápidamente.' },
+      { v: 0, cat: 'C (Fallecido)', desc: 'Fallecido.' },
+    ];
+
+    const PALIAR_ITEMS = [
+      { id: 'barthel30', label: 'Barthel ≤ 30 puntos', desc: 'Dependencia severa o total para actividades básicas' },
+      { id: 'ecog3', label: 'ECOG ≥ 3', desc: 'Confinado a cama o sillón > 50% del tiempo' },
+      { id: 'albumina', label: 'Albúmina < 2.5 g/dL', desc: 'Hipoalbuminemia severa / desnutrición avanzada' },
+      { id: 'delirium', label: 'Delirium', desc: 'Síndrome confusional agudo presente' },
+      { id: 'disfagia', label: 'Disfagia', desc: 'Dificultad significativa para la deglución' },
+      { id: 'upp', label: 'Úlceras por presión', desc: 'Presencia de lesiones por presión (cualquier grado)' },
+    ];
+
+    // =========================================================================
+    // APP STATE
+    // =========================================================================
+    const state = {
+      pps: { ambulation: null, activity: null, selfcare: null, intake: null, conscious: null },
+      barthel: {},
+      ecog: null,
+      kps: null,
+      paliar: { barthel30: false, ecog3: false, albumina: false, delirium: false, disfagia: false, upp: false }
+    };
+
+    // =========================================================================
+    // INITIALIZATION
+    // =========================================================================
+    window.addEventListener('DOMContentLoaded', () => {
+      // Set today's date
+      const now = new Date();
+      const iso = now.getFullYear() + '-' + String(now.getMonth() + 1).padStart(2, '0') + '-' + String(now.getDate()).padStart(2, '0');
+      document.getElementById('eval-date').value = iso;
+
+      // Tabs listener
+      document.querySelectorAll('.tab-btn').forEach(btn => {
+        btn.addEventListener('click', () => switchTab(btn.dataset.tab));
+      });
+
+      document.getElementById('btn-reset-all').addEventListener('click', resetAll);
+
+      renderPPS();
+      renderBarthel();
+      renderECOG();
+      renderKPS();
+      renderPALIAR();
+      updateAllUI();
+    });
+
+    function switchTab(tabId) {
+      document.querySelectorAll('.tab-btn').forEach(btn => {
+        const active = btn.dataset.tab === tabId;
+        btn.classList.toggle('tab-active', active);
+        btn.classList.toggle('text-slate-600', !active);
+        btn.classList.toggle('hover:bg-slate-100', !active);
+      });
+      document.querySelectorAll('.scale-panel').forEach(panel => {
+        panel.classList.toggle('hidden', panel.id !== `panel-${tabId}`);
+      });
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    // =========================================================================
+    // RENDERERS
+    // =========================================================================
+    function renderPPS() {
+      const container = document.getElementById('pps-domains');
+      container.innerHTML = PPS_DOMAINS.map(dom => `
+        <div class="bg-white rounded-2xl p-3.5 shadow-sm border border-slate-200">
+          <h3 class="text-sm font-bold text-slate-800 mb-2.5">${dom.title}</h3>
+          <div class="grid grid-cols-1 gap-1.5">
+            ${dom.options.map(opt => {
+              const selected = state.pps[dom.id] === opt.val;
+              return `
+                <button type="button" onclick="selectPPS('${dom.id}', ${opt.val})"
+                  class="option-card text-left w-full px-3 py-2.5 rounded-xl border flex items-center justify-between gap-2 ${
+                    selected
+                      ? 'bg-tealmed-50 border-tealmed-600 ring-1 ring-tealmed-600 text-petrol-900'
+                      : 'bg-slate-50/70 border-slate-200 hover:bg-slate-100 text-slate-700'
+                  }">
+                  <div>
+                    <div class="text-sm font-semibold leading-snug">${opt.label}</div>
+                    <div class="text-[11px] text-slate-500">${opt.desc}</div>
+                  </div>
+                  <span class="shrink-0 w-5 h-5 rounded-full border-2 flex items-center justify-center ${selected ? 'border-tealmed-600 bg-tealmed-600' : 'border-slate-300 bg-white'}">
+                    ${selected ? '<span class="w-2 h-2 rounded-full bg-white"></span>' : ''}
+                  </span>
+                </button>
+              `;
+            }).join('')}
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function renderBarthel() {
+      const container = document.getElementById('barthel-items');
+      container.innerHTML = BARTHEL_ITEMS.map(item => `
+        <div class="bg-white rounded-2xl p-3.5 shadow-sm border border-slate-200">
+          <h3 class="text-sm font-bold text-slate-800 mb-2">${item.title}</h3>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-1.5">
+            ${item.opts.map(opt => {
+              const selected = state.barthel[item.id] === opt.v;
+              return `
+                <button type="button" onclick="selectBarthel('${item.id}', ${opt.v})"
+                  class="option-card text-left px-3 py-2.5 rounded-xl border flex items-center justify-between gap-2 ${
+                    selected
+                      ? 'bg-tealmed-50 border-tealmed-600 ring-1 ring-tealmed-600 text-petrol-900'
+                      : 'bg-slate-50/70 border-slate-200 hover:bg-slate-100 text-slate-700'
+                  }">
+                  <span class="text-xs sm:text-sm font-medium leading-tight">${opt.l}</span>
+                  <span class="px-2 py-0.5 rounded-lg text-xs font-bold shrink-0 ${selected ? 'bg-tealmed-700 text-white' : 'bg-slate-200 text-slate-700'}">${opt.v} pts</span>
+                </button>
+              `;
+            }).join('')}
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function renderECOG() {
+      const container = document.getElementById('ecog-options');
+      container.innerHTML = ECOG_OPTIONS.map(opt => {
+        const selected = state.ecog === opt.v;
+        return `
+          <button type="button" onclick="selectECOG(${opt.v})"
+            class="option-card text-left bg-white rounded-2xl p-4 shadow-sm border flex items-start gap-3 ${
+              selected
+                ? 'border-tealmed-600 bg-tealmed-50 ring-1 ring-tealmed-600'
+                : 'border-slate-200 hover:bg-slate-50'
+            }">
+            <div class="w-10 h-10 rounded-xl font-extrabold text-lg flex items-center justify-center shrink-0 ${
+              selected ? 'bg-tealmed-700 text-white' : 'bg-petrol-50 text-petrol-800 border border-petrol-100'
+            }">${opt.v}</div>
+            <div>
+              <div class="text-sm sm:text-base font-bold text-slate-900">${opt.title}</div>
+              <div class="text-xs sm:text-sm text-slate-600 mt-0.5">${opt.desc}</div>
+            </div>
+          </button>
+        `;
+      }).join('');
+    }
+
+    function renderKPS() {
+      const container = document.getElementById('kps-options');
+      container.innerHTML = KPS_OPTIONS.map(opt => {
+        const selected = state.kps === opt.v;
+        return `
+          <button type="button" onclick="selectKPS(${opt.v})"
+            class="option-card text-left bg-white rounded-2xl px-3.5 py-3 shadow-sm border flex items-center gap-3 ${
+              selected
+                ? 'border-tealmed-600 bg-tealmed-50 ring-1 ring-tealmed-600'
+                : 'border-slate-200 hover:bg-slate-50'
+            }">
+            <div class="w-14 py-1.5 rounded-xl font-extrabold text-sm text-center shrink-0 ${
+              selected ? 'bg-tealmed-700 text-white' : 'bg-petrol-50 text-petrol-800 border border-petrol-100'
+            }">${opt.v}%</div>
+            <div class="min-w-0">
+              <div class="text-xs sm:text-sm font-semibold text-slate-900 leading-snug">${opt.desc}</div>
+              <div class="text-[11px] font-medium text-tealmed-700 mt-0.5">Categoría ${opt.cat}</div>
+            </div>
+          </button>
+        `;
+      }).join('');
+    }
+
+    function renderPALIAR() {
+      const container = document.getElementById('paliar-items');
+      container.innerHTML = PALIAR_ITEMS.map(item => {
+        const checked = !!state.paliar[item.id];
+        return `
+          <button type="button" onclick="togglePaliar('${item.id}')"
+            class="option-card text-left bg-white rounded-2xl p-3.5 shadow-sm border flex items-start gap-3 ${
+              checked
+                ? 'border-tealmed-600 bg-tealmed-50 ring-1 ring-tealmed-600'
+                : 'border-slate-200 hover:bg-slate-50'
+            }">
+            <div class="w-6 h-6 rounded-lg border-2 flex items-center justify-center shrink-0 mt-0.5 ${
+              checked ? 'bg-tealmed-700 border-tealmed-700 text-white' : 'bg-white border-slate-300'
+            }">
+              ${checked ? '<svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>' : ''}
+            </div>
+            <div>
+              <div class="text-sm font-bold text-slate-900">${item.label}</div>
+              <div class="text-xs text-slate-500 mt-0.5">${item.desc}</div>
+            </div>
+          </button>
+        `;
+      }).join('');
+    }
+
+    // =========================================================================
+    // SELECTION HANDLERS
+    // =========================================================================
+    function selectPPS(domain, val) {
+      state.pps[domain] = val;
+      renderPPS();
+      updateAllUI();
+    }
+
+    function selectBarthel(id, val) {
+      state.barthel[id] = val;
+      renderBarthel();
+      updateAllUI();
+    }
+
+    function selectECOG(val) {
+      state.ecog = val;
+      renderECOG();
+      updateAllUI();
+    }
+
+    function selectKPS(val) {
+      state.kps = val;
+      renderKPS();
+      updateAllUI();
+    }
+
+    function togglePaliar(id) {
+      state.paliar[id] = !state.paliar[id];
+      renderPALIAR();
+      updateAllUI();
+    }
+
+    function syncPaliarFromScales() {
+      let synced = 0;
+      const bCount = Object.keys(state.barthel).length;
+      if (bCount === BARTHEL_ITEMS.length) {
+        state.paliar.barthel30 = getBarthelScore() <= 30;
+        synced++;
+      }
+      if (state.ecog !== null) {
+        state.paliar.ecog3 = state.ecog >= 3;
+        synced++;
+      }
+      if (synced === 0) {
+        showToast('Completa Barthel o ECOG primero para sincronizar');
+        return;
+      }
+      renderPALIAR();
+      updateAllUI();
+      showToast('Criterios sincronizados desde Barthel/ECOG');
+    }
+
+    // =========================================================================
+    // CALCULATIONS & INTERPRETATIONS
+    // =========================================================================
+    function getPPSScore() {
+      const vals = Object.values(state.pps).filter(v => v !== null);
+      if (vals.length === 0) return null;
+      return Math.min(...vals);
+    }
+
+    function getPPSInterpretation(score) {
+      if (score === null) return null;
+      if (score >= 80) return { cls: 'bg-emerald-50 border-emerald-200 text-emerald-900', title: 'Funcionalidad conservada / alta', text: 'Orientación: manejo ambulatorio habitual y seguimiento oncológico estándar.' };
+      if (score >= 60) return { cls: 'bg-teal-50 border-teal-200 text-teal-900', title: 'Limitación leve a moderada', text: 'Orientación: supervisión ocasional; valorar soporte domiciliario según síntomas.' };
+      if (score >= 40) return { cls: 'bg-amber-50 border-amber-200 text-amber-900', title: 'Dependencia moderada a marcada', text: 'Orientación: requiere asistencia domiciliaria estructurada y plan paliativo activo.' };
+      if (score === 30) return { cls: 'bg-orange-50 border-orange-200 text-orange-900', title: 'Deterioro funcional avanzado', text: 'Orientación: totalmente en cama y dependiente. Considerar intensificación de confort (alta fragilidad pronóstica).' };
+      if (score >= 10) return { cls: 'bg-rose-50 border-rose-200 text-rose-900', title: 'Fase avanzada / situación de últimas horas-días', text: 'Orientación: supervivencia mediana típicamente de días a pocas semanas (especialmente en oncológicos). Priorizar confort y soporte familiar.' };
+      return { cls: 'bg-slate-100 border-slate-300 text-slate-900', title: 'Fallecido', text: 'PPS 0%.' };
+    }
+
+    function getBarthelScore() {
+      return Object.values(state.barthel).reduce((acc, v) => acc + v, 0);
+    }
+
+    function getBarthelClassification(score) {
+      if (score === 100) return { label: 'Independiente', cls: 'bg-emerald-50 border-emerald-200 text-emerald-900' };
+      if (score >= 61) return { label: 'Dependencia leve', cls: 'bg-teal-50 border-teal-200 text-teal-900' };
+      if (score >= 41) return { label: 'Dependencia moderada', cls: 'bg-amber-50 border-amber-200 text-amber-900' };
+      if (score >= 21) return { label: 'Dependencia severa', cls: 'bg-orange-50 border-orange-200 text-orange-900' };
+      return { label: 'Dependencia total', cls: 'bg-rose-50 border-rose-200 text-rose-900' };
+    }
+
+    function getPaliarScore() {
+      return Object.values(state.paliar).filter(Boolean).length;
+    }
+
+    function getPaliarRisk(score) {
+      if (score === 0) return { label: 'Riesgo bajo', mort: 'Mortalidad estimada a 6 meses ~20–25%', cls: 'bg-emerald-50 border-emerald-200 text-emerald-900' };
+      if (score <= 2) return { label: 'Riesgo intermedio', mort: 'Mortalidad estimada a 6 meses ~40–50%', cls: 'bg-amber-50 border-amber-200 text-amber-900' };
+      if (score <= 4) return { label: 'Riesgo alto', mort: 'Mortalidad estimada a 6 meses ~60–70%', cls: 'bg-orange-50 border-orange-200 text-orange-900' };
+      return { label: 'Riesgo muy alto', mort: 'Mortalidad estimada a 6 meses > 75–85%', cls: 'bg-rose-50 border-rose-200 text-rose-900' };
+    }
+
+    // =========================================================================
+    // UI UPDATES
+    // =========================================================================
+    function updateAllUI() {
+      let completed = 0;
+
+      // PPS
+      const ppsScore = getPPSScore();
+      const ppsScoreEl = document.getElementById('pps-score');
+      const ppsInterpEl = document.getElementById('pps-interpretation');
+      const ppsBadge = document.getElementById('badge-pps');
+      if (ppsScore !== null) {
+        completed++;
+        ppsScoreEl.textContent = ppsScore + '%';
+        const info = getPPSInterpretation(ppsScore);
+        ppsInterpEl.className = `rounded-2xl p-4 border shadow-sm ${info.cls}`;
+        ppsInterpEl.innerHTML = `<div class="text-sm font-bold">${info.title}</div><div class="text-xs mt-1">${info.text}</div>`;
+        ppsInterpEl.classList.remove('hidden');
+        ppsBadge.textContent = ppsScore + '%';
+        ppsBadge.classList.remove('hidden');
+      } else {
+        ppsScoreEl.textContent = '--%';
+        ppsInterpEl.classList.add('hidden');
+        ppsBadge.classList.add('hidden');
+      }
+
+      // Barthel
+      const bCount = Object.keys(state.barthel).length;
+      const bScore = getBarthelScore();
+      const bScoreEl = document.getElementById('barthel-score');
+      const bInterpEl = document.getElementById('barthel-interpretation');
+      const bBadge = document.getElementById('badge-barthel');
+      bScoreEl.textContent = bScore;
+      if (bCount > 0) {
+        if (bCount === BARTHEL_ITEMS.length) completed++;
+        const cls = getBarthelClassification(bScore);
+        bInterpEl.className = `rounded-2xl p-4 border shadow-sm ${cls.cls}`;
+        bInterpEl.innerHTML = `<div class="text-sm font-bold">${cls.label} (${bScore}/100 pts)</div><div class="text-xs mt-0.5">${bCount} de 10 ítems completados.</div>`;
+        bBadge.textContent = bScore;
+        bBadge.classList.remove('hidden');
+      } else {
+        bInterpEl.className = 'rounded-2xl p-4 border shadow-sm bg-slate-50 border-slate-200';
+        bInterpEl.innerHTML = '<div class="text-sm font-semibold text-slate-700">Selecciona los ítems para calcular la clasificación de dependencia.</div>';
+        bBadge.classList.add('hidden');
+      }
+
+      // ECOG
+      const ecogScoreEl = document.getElementById('ecog-score');
+      const ecogBadge = document.getElementById('badge-ecog');
+      if (state.ecog !== null) {
+        completed++;
+        ecogScoreEl.textContent = state.ecog;
+        ecogBadge.textContent = state.ecog;
+        ecogBadge.classList.remove('hidden');
+      } else {
+        ecogScoreEl.textContent = '--';
+        ecogBadge.classList.add('hidden');
+      }
+
+      // KPS
+      const kpsScoreEl = document.getElementById('kps-score');
+      const kpsBadge = document.getElementById('badge-kps');
+      if (state.kps !== null) {
+        completed++;
+        kpsScoreEl.textContent = state.kps + '%';
+        kpsBadge.textContent = state.kps + '%';
+        kpsBadge.classList.remove('hidden');
+      } else {
+        kpsScoreEl.textContent = '--%';
+        kpsBadge.classList.add('hidden');
+      }
+
+      // PALIAR
+      const palScore = getPaliarScore();
+      const palScoreEl = document.getElementById('paliar-score');
+      const palInterpEl = document.getElementById('paliar-interpretation');
+      const palBadge = document.getElementById('badge-paliar');
+      palScoreEl.textContent = palScore;
+      const risk = getPaliarRisk(palScore);
+      palInterpEl.className = `rounded-2xl p-4 border shadow-sm ${risk.cls}`;
+      palInterpEl.innerHTML = `<div class="text-sm font-bold">${risk.label} (${palScore}/6 pts)</div><div class="text-xs mt-0.5">${risk.mort}</div>`;
+      if (palScore > 0) {
+        completed++;
+        palBadge.textContent = palScore + '/6';
+        palBadge.classList.remove('hidden');
+      } else {
+        palBadge.classList.add('hidden');
+      }
+
+      document.getElementById('global-count').textContent = `${completed} / 5 escalas`;
+    }
+
+    // =========================================================================
+    // RESET FUNCTIONS
+    // =========================================================================
+    function resetScale(scale) {
+      if (scale === 'pps') { state.pps = { ambulation: null, activity: null, selfcare: null, intake: null, conscious: null }; renderPPS(); }
+      if (scale === 'barthel') { state.barthel = {}; renderBarthel(); }
+      if (scale === 'ecog') { state.ecog = null; renderECOG(); }
+      if (scale === 'kps') { state.kps = null; renderKPS(); }
+      if (scale === 'paliar') { state.paliar = { barthel30: false, ecog3: false, albumina: false, delirium: false, disfagia: false, upp: false }; renderPALIAR(); }
+      updateAllUI();
+      showToast('Escala reiniciada');
+    }
+
+    function resetAll() {
+      state.pps = { ambulation: null, activity: null, selfcare: null, intake: null, conscious: null };
+      state.barthel = {};
+      state.ecog = null;
+      state.kps = null;
+      state.paliar = { barthel30: false, ecog3: false, albumina: false, delirium: false, disfagia: false, upp: false };
+      document.getElementById('patient-name').value = '';
+      renderPPS(); renderBarthel(); renderECOG(); renderKPS(); renderPALIAR();
+      updateAllUI();
+      showToast('Todas las escalas reiniciadas');
+    }
+
+    // =========================================================================
+    // SUMMARY & CLIPBOARD COPY
+    // =========================================================================
+    function getHeaderText() {
+      const name = document.getElementById('patient-name').value.trim();
+      const dateRaw = document.getElementById('eval-date').value;
+      let dateStr = dateRaw;
+      if (dateRaw && dateRaw.includes('-')) {
+        const [y, m, d] = dateRaw.split('-');
+        dateStr = `${d}/${m}/${y}`;
+      }
+      const parts = [];
+      if (name) parts.push(`Paciente: ${name}`);
+      if (dateStr) parts.push(`Fecha: ${dateStr}`);
+      return parts.length ? parts.join(' | ') : '';
+    }
+
+    function buildScaleText(scale) {
+      if (scale === 'pps') {
+        const score = getPPSScore();
+        if (score === null) return null;
+        const info = getPPSInterpretation(score);
+        return `PPSv2: ${score}% — ${info.title}.`;
+      }
+      if (scale === 'barthel') {
+        const count = Object.keys(state.barthel).length;
+        if (count === 0) return null;
+        const score = getBarthelScore();
+        const cls = getBarthelClassification(score);
+        const partial = count < BARTHEL_ITEMS.length ? ` (${count}/10 ítems evaluados)` : '';
+        return `Índice de Barthel: ${score}/100 — ${cls.label}${partial}.`;
+      }
+      if (scale === 'ecog') {
+        if (state.ecog === null) return null;
+        const opt = ECOG_OPTIONS.find(o => o.v === state.ecog);
+        return `ECOG: ${opt.v} — ${opt.desc}`;
+      }
+      if (scale === 'kps') {
+        if (state.kps === null) return null;
+        const opt = KPS_OPTIONS.find(o => o.v === state.kps);
+        return `Karnofsky (KPS): ${opt.v}% — ${opt.desc}`;
+      }
+      if (scale === 'paliar') {
+        const score = getPaliarScore();
+        const risk = getPaliarRisk(score);
+        const active = PALIAR_ITEMS.filter(i => state.paliar[i.id]).map(i => i.label).join(', ');
+        return `Índice PALIAR: ${score}/6 — ${risk.label} (${risk.mort}).${active ? ' Criterios: ' + active + '.' : ''}`;
+      }
+      return null;
+    }
+
+    function copyScale(scale) {
+      const text = buildScaleText(scale);
+      if (!text) {
+        showToast('Completa la escala antes de copiar');
+        return;
+      }
+      const header = getHeaderText();
+      copyToClipboard(header ? `${header}\n${text}` : text);
+    }
+
+    function copyAll() {
+      const lines = [];
+      const header = getHeaderText();
+      lines.push('VALORACIÓN FUNCIONAL Y PALIATIVA');
+      if (header) lines.push(header);
+      lines.push('--------------------------------');
+
+      let count = 0;
+      ['pps', 'barthel', 'ecog', 'kps', 'paliar'].forEach(sc => {
+        // For PALIAR, include if any checkbox checked or at least one other scale is done
+        if (sc === 'paliar' && getPaliarScore() === 0 && count === 0) return;
+        const txt = buildScaleText(sc);
+        if (txt) {
+          lines.push(`• ${txt}`);
+          count++;
+        }
+      });
+
+      if (count === 0) {
+        showToast('Completa al menos una escala para copiar');
+        return;
+      }
+      copyToClipboard(lines.join('\n'));
+    }
+
+    function copyToClipboard(text) {
+      const helper = document.getElementById('clipboard-helper');
+      helper.value = text;
+      helper.select();
+      helper.setSelectionRange(0, 99999);
+      let ok = false;
+      try {
+        ok = document.execCommand('copy');
+      } catch (e) {
+        ok = false;
+      }
+      if (!ok && navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(() => showToast('Copiado al portapapeles')).catch(() => showToast('No se pudo copiar'));
+      } else {
+        showToast(ok ? 'Copiado al portapapeles' : 'No se pudo copiar');
+      }
+    }
+
+    let toastTimer = null;
+    function showToast(msg) {
+      const toast = document.getElementById('toast');
+      toast.textContent = msg;
+      toast.classList.remove('hidden');
+      if (toastTimer) clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => toast.classList.add('hidden'), 2200);
+    }
+  </script>
+</body>
+</html>
